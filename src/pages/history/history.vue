@@ -22,6 +22,11 @@
             <span class="record-label">运动距离</span>
             <span class="record-value">{{ formatDistance(record.distance) }}</span>
           </div>
+          <!-- 力量训练等无距离运动：显示组数，便于区分同类记录与截图排错 -->
+          <div v-if="strengthSetCount(record) > 0" class="record-row">
+            <span class="record-label">训练内容</span>
+            <span class="record-value">力量训练 · {{ strengthSetCount(record) }} 组</span>
+          </div>
           <div class="record-row">
             <span class="record-label">同步时间</span>
             <span class="record-value">{{ formatDate(record.createdAt) }}</span>
@@ -124,6 +129,12 @@ function formatDistance(distance) {
   const meters = Number(distance)
   if (!isFinite(meters) || meters <= 0) return ''
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} 公里` : `${Math.round(meters)} 米`
+}
+
+// 力量训练组数（同步时取自佳明 summarizedExerciseSets 存入 strengthSummary.setCount）；旧记录无此字段返回 0
+function strengthSetCount(record) {
+  const n = Number(record?.strengthSummary?.setCount)
+  return isFinite(n) && n > 0 ? n : 0
 }
 
 // 下拉刷新模拟

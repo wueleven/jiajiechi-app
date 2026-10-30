@@ -14,6 +14,22 @@ const PAGE_SIZE = 20
 const MAX_SYNC_PAGES = 200
 
 /**
+ * 力量训练组数摘要。佳明活动列表接口对力量训练返回 summarizedExerciseSets
+ * （按动作分类的 {sets, reps, ...}），其 sets 之和即用户在高驰/佳明 App 看到的总组数，
+ * 是权威值；无需解析 FIT。COROS 源活动无该字段 → 返回 null（宁可不显示，也不显示错值）。
+ */
+function extractStrengthSets(act) {
+  try {
+    const summarized = act?.summarizedExerciseSets
+    if (!Array.isArray(summarized) || summarized.length === 0) return null
+    const setCount = summarized.reduce((sum, x) => sum + (Number(x?.sets) || 0), 0)
+    return setCount > 0 ? { setCount } : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * 逐页抓取全部活动（fetchAll 用）。pageIndex 从 0 开始，由调用方映射为各平台分页参数。
  * 双重保险：① 按 activityId 去重，若某页无任何新活动则判定分页未推进并停止；② 硬性页数上限。
  */
@@ -153,6 +169,8 @@ export async function syncActivities(direction, forceResync = false, syncCount =
     for (const act of reversedActs) {
       const activityName = act.activityName || '未知活动'
       const activityId = String(act.activityId)
+      // 力量训练组数（佳明 summarizedExerciseSets 权威值）；无则为 null，不影响其他运动
+      const strengthSummary = extractStrengthSets(act)
 
       // 统一去重策略（参考 garmin-sync-coros）：不做跨平台时间对比，
       // 本地已有"成功"或"目标平台已存在(skipped)"记录即视为已同步；
@@ -178,6 +196,7 @@ export async function syncActivities(direction, forceResync = false, syncCount =
             direction, activityId, activityName,
             activityTime: act.startTimeLocal || '',
             distance: act.distance,
+            ...(strengthSummary ? { strengthSummary } : {}),
             status: 'skipped', errorMsg: '高驰已存在该活动',
           })
           result.skipped++
@@ -191,6 +210,7 @@ export async function syncActivities(direction, forceResync = false, syncCount =
           direction, activityId, activityName,
           activityTime: act.startTimeLocal || '',
           distance: act.distance,
+          ...(strengthSummary ? { strengthSummary } : {}),
           status: 'syncing',
         })
 

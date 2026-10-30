@@ -34,9 +34,9 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-// 作者 PB 成绩（刷新 PB 后直接改这里），卡片配色取赛事印象色：杭马绿、北半马红
+// 作者 PB 成绩（刷新 PB 后直接改这里），卡片配色取赛事印象色：西马蓝、北半马红
 const records = [
-  { label: '全程马拉松', race: '2025 杭州马拉松', time: '3:52:09', colors: ['#0B7A4B', '#16A968'] },
+  { label: '全程马拉松', race: '2026 西安马拉松', time: '3:34:47', colors: ['#0B2C6E', '#2E7BD6'] },
   { label: '半程马拉松', race: '2026 北京半程马拉松', time: '1:41:47', colors: ['#B01F24', '#E04A3F'] },
 ]
 
